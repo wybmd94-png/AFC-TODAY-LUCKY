@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주차별 황금양을 잡아라</title>
+<meta name="claude:search" content="휴대폰에서 돌리는 새해 경품 추첨기. 명단을 붙여넣거나 엑셀 파일로 올리고, 경품별로 이름이 돌아가는 추첨 화면에서 당첨자를 뽑는다. 붉은 바탕에 금빛 양 그림이 있는 새해 분위기의 럭키드로우, 행운권 추첨, 경품 뽑기 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 새해 잔치 무대. 크고 따뜻하고 반짝인다. 영상 촬영용으로 한눈에 읽힌다.
+   IDEA: 세뱃돈 봉투와 복주머니 — 붉은 비단 위 금박 인쇄.
+   PICTURE: 금빛 양이 상서로운 구름 위에 서 있는 무대, 그 아래 이름이 돌아가는 추첨 창.
+   COLOUR+TYPE: 진홍 #9e0f1e 바탕, 금 #f3c94b, 상아 #fff6e0. Black Han Sans 제목 + Noto Sans KR.
+   LAYOUT: 폰 한 열. 무대(그림+추첨창) → 경품 선택 → 결과 → 명단/설정은 접이식. */
+:root{color-scheme:light dark;--red:#9e0f1e;--red2:#6d0713;--red3:#c4192b;--gold:#f3c94b;--gold2:#c9962a;--ivory:#fff6e0;--ink:#2a0a0e;
+--bg:light-dark(#fbefe0,#1c0508);--card:light-dark(#fff,#2b0a0f);--txt:light-dark(#2a0a0e,#fbe9d0);--mut:light-dark(#8a5a52,#c9a08f);--line:light-dark(#f0d9bf,#4a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 'Noto Sans KR','Apple SD Gothic Neo',sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit}
+.stage{background:radial-gradient(120% 80% at 50% 10%,var(--red3),var(--red) 55%,var(--red2));color:var(--ivory);padding:max(20px,env(safe-area-inset-top)) 16px 22px;text-align:center;position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 0 0,transparent 0 22px,rgba(243,201,75,.07) 23px 24px);background-size:48px 48px;pointer-events:none}
+.wrap{max-width:560px;margin:0 auto;position:relative}
+.wk{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--gold);border-radius:99px;padding:4px 6px 4px 14px;font-weight:700;color:var(--gold);font-size:15px}
+.wk select{background:var(--gold);color:var(--red2);border:0;border-radius:99px;padding:4px 10px;font-weight:900;font-size:16px}
+h1{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:clamp(34px,10vw,52px);line-height:1.05;margin:12px 0 2px;color:var(--gold);text-shadow:0 3px 0 var(--red2),0 0 24px rgba(243,201,75,.35);text-wrap:balance}
+.sub{margin:0;font-size:14px;opacity:.85}
+.sheep{width:min(230px,58vw);height:auto;display:block;margin:6px auto -6px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.sheep.glow{animation:glow .5s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 22px #ffe27a) drop-shadow(0 10px 14px rgba(0,0,0,.35));transform:scale(1.04)}}
+.win{background:linear-gradient(#fff9e8,#ffeec2);color:var(--ink);border-radius:18px;border:3px solid var(--gold);box-shadow:0 0 0 4px var(--red2),0 12px 30px rgba(0,0,0,.35);padding:14px 12px;min-height:128px;display:grid;place-items:center;position:relative}
+.win .pz{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.02em}
+.win .nm{font-family:'Black Han Sans',sans-serif;font-size:clamp(36px,12vw,56px);line-height:1.1;color:var(--red2)}
+.win .br{font-size:15px;color:#7a4a3a;font-weight:700}
+.win.roll .nm{filter:blur(.6px);opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;width:100%;margin-top:6px}
+.chip{background:#fff;border:1.5px solid var(--gold2);border-radius:10px;padding:6px 4px;animation:pop .35s both}
+.chip b{display:block;font-size:17px;color:var(--red2)}.chip small{font-size:12px;color:#8a5a52;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.go{margin-top:14px;width:100%;min-height:60px;border:0;border-radius:16px;background:linear-gradient(#ffe38a,var(--gold) 50%,var(--gold2));color:var(--red2);font-family:'Black Han Sans',sans-serif;font-size:24px;box-shadow:0 5px 0 #8a5d10,0 10px 20px rgba(0,0,0,.3);cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5d10}
+.go:disabled{filter:grayscale(.7);opacity:.6}
+.opts{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:14px}
+.tg{border:1.5px solid rgba(243,201,75,.6);background:transparent;color:var(--ivory);border-radius:99px;padding:6px 14px;min-height:36px;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--gold);color:var(--red2);font-weight:700;border-color:var(--gold)}
+main{max-width:560px;margin:0 auto;padding:16px}
+.pzs{display:grid;gap:10px}
+.pz-c{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--txt);width:100%;min-height:64px}
+.pz-c[aria-pressed=true]{border-color:var(--red3);box-shadow:0 0 0 3px rgba(196,25,43,.15)}
+.pz-c .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--red);color:var(--gold);font-family:'Black Han Sans';font-size:20px}
+.pz-c .t{flex:1}.pz-c .t b{display:block;font-size:17px}.pz-c .t span{font-size:13px;color:var(--mut)}
+.pz-c .n{font-weight:900;font-size:15px;white-space:nowrap;color:var(--red3)}
+h2{font-family:'Black Han Sans';font-weight:400;font-size:22px;margin:24px 0 10px;color:var(--red3)}
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.res h3{font-size:15px;margin:10px 0 6px}
+.res ol{margin:0 0 10px;padding-left:1.6em;columns:2;column-gap:16px;font-size:15px}
+.res li{break-inside:avoid}.res li small{color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;padding:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--red3);color:#fff;border-color:var(--red3)}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:12px}
+summary{padding:14px;font-weight:700;cursor:pointer;min-height:44px}
+.pad{padding:0 14px 14px}
+textarea{width:100%;min-height:150px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--txt)}
+input[type=text],input[type=number]{font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--txt);min-height:44px;width:100%}
+.help{font-size:13px;color:var(--mut);margin:6px 0}
+.help code{background:var(--bg);padding:1px 5px;border-radius:5px}
+.pzrow{display:grid;grid-template-columns:1fr 70px 96px;gap:6px;margin-bottom:6px;align-items:center}
+.pzrow select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+.stat{font-size:14px;font-weight:700;color:var(--red3);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:700}
+.gold-tag{background:var(--gold);color:var(--red2);font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a0a0e;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:8;padding:16px}
+.modal.on{display:grid}.modal div{background:var(--card);border-radius:16px;padding:18px;max-width:340px}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2b7bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="stage"><div class="wrap">
+  <label class="wk">2027 붉은 양의 해 <select id="week" aria-label="주차"></select></label>
+  <h1>주차별 황금양을 잡아라</h1>
+  <p class="sub">복 많이 받으세요 · 정미년 새해 행운 추첨</p>
+  <svg class="sheep" id="sheep" viewBox="0 0 240 190" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#f3c94b"/><stop offset="1" stop-color="#b8841c"/></linearGradient>
+    <g id="cl"><circle r="14"/><circle cx="16" cy="-6" r="12"/><circle cx="30" cy="2" r="10"/></g></defs>
+    <g fill="#f3c94b" opacity=".35"><use href="#cl" x="10" y="172"/><use href="#cl" x="186" y="170"/></g>
+    <ellipse cx="120" cy="176" rx="84" ry="9" fill="#5a0610" opacity=".6"/>
+    <g fill="#8a5d10"><rect x="78" y="128" width="11" height="46" rx="5"/><rect x="100" y="132" width="11" height="42" rx="5"/><rect x="138" y="132" width="11" height="42" rx="5"/><rect x="158" y="128" width="11" height="46" rx="5"/></g>
+    <g fill="url(#g)" stroke="#a87418" stroke-width="2">
+      <circle cx="90" cy="100" r="30"/><circle cx="120" cy="88" r="32"/><circle cx="152" cy="98" r="30"/><circle cx="104" cy="122" r="26"/><circle cx="140" cy="122" r="26"/><circle cx="170" cy="118" r="20"/>
+    </g>
+    <ellipse cx="66" cy="96" rx="22" ry="27" fill="#fbe7b0" stroke="#a87418" stroke-width="2"/>
+    <path d="M50 76c-14-6-22 6-16 16 4 8 16 6 18-2M80 74c12-10 26-2 22 10-3 8-14 8-16 0" fill="none" stroke="#c9962a" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="58" cy="94" r="3.5" fill="#3a1208"/><circle cx="74" cy="94" r="3.5" fill="#3a1208"/>
+    <ellipse cx="54" cy="104" rx="5" ry="3" fill="#e9776f" opacity=".7"/><ellipse cx="78" cy="104" rx="5" ry="3" fill="#e9776f" opacity=".7"/>
+    <path d="M60 110q6 5 12 0" stroke="#3a1208" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M84 130l14 10 14-10" fill="#c4192b" stroke="#6d0713" stroke-width="2"/><circle cx="98" cy="144" r="7" fill="#f3c94b" stroke="#a87418" stroke-width="2"/>
+    <g fill="#fff6c8"><path d="M190 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M40 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+  </svg>
+  <div class="win" id="win" aria-live="polite"><div><div class="pz" id="wPz">경품을 고르고 시작하세요</div><div class="nm" id="wNm">?</div><div class="br" id="wBr"></div></div></div>
+  <button class="go" id="go">황금양 잡기!</button>
+  <div class="opts">
+    <button class="tg" id="mOne" aria-pressed="false">한 명씩</button>
+    <button class="tg" id="mAll" aria-pressed="true">한번에</button>
+    <button class="tg" id="mask" aria-pressed="true">이름 가리기 (홍*동)</button>
+  </div>
+</div></section>
+
+<main>
+  <h2>경품 고르기</h2>
+  <div class="pzs" id="pzs"></div>
+
+  <h2>이번 주 당첨 결과</h2>
+  <div class="res" id="res"></div>
+  <div class="row"><button class="btn pri" id="copy">결과 복사 (문자용)</button><button class="btn" id="reset">이번 주 결과 지우기</button></div>
+
+  <details id="dList">
+    <summary>명단 넣기 · <span id="cnt">0명</span></summary>
+    <div class="pad">
+      <p class="help">엑셀에서 <b>지점 · 법인코드 · 이름 · 비고</b> 열을 복사해 그대로 붙여넣으세요. 쉼표나 탭으로 나뉜 텍스트, 이름만 한 줄씩도 됩니다. 비고 열에 <code>골드바</code>라고 적은 분은 골드바 특별상 수상자로 들어갑니다.</p>
+      <textarea id="paste" placeholder="강남지점	A1023	김민수&#10;구리지점	B2201	이서연	골드바&#10;분당지점	C0457	박지훈"></textarea>
+      <div class="row"><button class="btn pri" id="apply">명단 적용</button><label class="btn" style="display:inline-flex;align-items:center">엑셀/CSV 파일<input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></label></div>
+      <div class="stat" id="pstat"></div>
+      <div style="max-height:260px;overflow:auto"><table><thead><tr><th>지점</th><th>코드</th><th>이름</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>경품 설정</summary>
+    <div class="pad">
+      <div id="pzEdit"></div>
+      <p class="help"><b>추첨</b>은 명단에서 무작위로 뽑고, <b>지정 시상</b>은 비고 열에 경품 이름(예: 골드바)이 적힌 분을 시상 발표로 공개합니다. 한 주에 한 사람은 경품 하나만 받습니다.</p>
+      <div class="row"><button class="btn" id="pzReset">기본값으로</button></div>
+    </div>
+  </details>
+  <p class="help" style="text-align:center;margin-top:20px">추첨은 기기의 암호학적 난수(crypto)로 뽑습니다 · 결과는 이 폰에만 저장됩니다</p>
+</main>
+
+<div class="modal" id="modal"><div><p id="mTxt"></p><div class="row"><button class="btn pri" id="mOk">확인</button><button class="btn" id="mNo">취소</button></div></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF=[{id:'gold',name:'황금양 골드바 1돈',n:1,mode:'pick',key:'골드바',ic:'金'},{id:'ssg',name:'신세계 상품권 3만원',n:10,mode:'rand',key:'',ic:'券'},{id:'towel',name:'새해 수건 2P',n:20,mode:'rand',key:'',ic:'福'}];
+let S={week:1,list:[],prizes:JSON.parse(JSON.stringify(DEF)),res:{},sel:'gold',one:false,mask:true};
+try{const v=JSON.parse(localStorage.getItem('goldsheep-v1'));if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('goldsheep-v1',JSON.stringify(S))}catch(e){}};
+const R=()=>(S.res[S.week]??={});
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const ask=(t,ok)=>{$('mTxt').textContent=t;$('modal').classList.add('on');$('mOk').onclick=()=>{$('modal').classList.remove('on');ok()};$('mNo').onclick=()=>$('modal').classList.remove('on')};
+const rnd=n=>{const a=new Uint32Array(1);const lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n};
+const mk=n=>{if(!S.mask||!n)return n;const c=[...n];if(c.length<=1)return n;if(c.length==2)return c[0]+'*';return c[0]+'*'.repeat(c.length-2)+c[c.length-1]};
+const pid=p=>p.branch+'|'+p.code+'|'+p.name;
+
+for(let i=1;i<=52;i++)$('week').insertAdjacentHTML('beforeend',`<option value="${i}">${i}주차</option>`);
+$('week').value=S.week;
+$('week').onchange=e=>{S.week=+e.target.value;save();renderAll();idle()};
+
+function parse(txt){
+  const rows=txt.split(/\r?\n/).map(l=>l.split(/\t|,/).map(s=>s.trim())).filter(r=>r.some(Boolean));
+  return toPeople(rows)}
+function toPeople(rows){
+  if(rows.length&&rows[0].some(c=>/이름|성명/.test(c))){
+    const h=rows.shift();const f=k=>h.findIndex(c=>k.test(c));
+    const ib=f(/지점|소속/),ic=f(/코드/),inm=f(/이름|성명/),inote=f(/비고|당첨|메모/);
+    return rows.map(r=>({branch:r[ib]??'',code:r[ic]??'',name:r[inm]??'',note:inote>=0?(r[inote]??''):''})).filter(p=>p.name)}
+  return rows.map(r=>{r=r.filter(c=>c!=='');
+    if(r.length===1)return{branch:'',code:'',name:r[0],note:''};
+    if(r.length===2)return{branch:r[0],code:'',name:r[1],note:''};
+    return{branch:r[0],code:r[1],name:r[2],note:r.slice(3).join(' ')}}).filter(p=>p.name)}
+function setList(ps){
+  const seen=new Set();S.list=ps.filter(p=>{const k=pid(p);if(seen.has(k))return false;seen.add(k);return true});
+  save();renderAll();toast(`${S.list.length}명 등록 완료`)}
+$('apply').onclick=()=>{const ps=parse($('paste').value);if(!ps.length)return toast('붙여넣은 명단이 비어 있어요');setList(ps)};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{if(/\.(csv|txt)$/i.test(f.name)){setList(parse(await f.text()))}
+  else{if(!window.XLSX)return toast('엑셀 읽기 도구를 불러오는 중이에요. 잠시 후 다시');
+    const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}).map(r=>r.map(c=>String(c).trim())).filter(r=>r.some(Boolean));setList(toPeople(rows))}}
+  catch(err){toast('파일을 읽지 못했어요')}e.target.value=''};
+
+const won=()=>{const s=new Set();for(const k in R())R()[k].forEach(p=>s.add(pid(p)));return s};
+const tagged=p=>S.list.filter(x=>p.key&&x.note.includes(p.key));
+
+function renderPrizes(){
+  $('pzs').innerHTML=S.prizes.map(p=>{const got=(R()[p.id]||[]).length;
+    return `<button class="pz-c" data-id="${esc(p.id)}" aria-pressed="${S.sel===p.id}"><span class="ic">${esc(p.ic||'福')}</span><span class="t"><b>${esc(p.name)}</b><span>${p.mode==='pick'?'특별상 · 주인공 발표':'무작위 추첨'}</span></span><span class="n">${got} / ${p.n}명</span></button>`}).join('');
+  $('pzs').querySelectorAll('.pz-c').forEach(b=>b.onclick=()=>{S.sel=b.dataset.id;save();renderPrizes();idle();$('win').scrollIntoView({behavior:'smooth',block:'center'})})}
+function renderRes(){
+  const r=R();const h=S.prizes.map(p=>{const w=r[p.id]||[];if(!w.length)return'';
+    return `<h3>${esc(p.name)} (${w.length}명)</h3><ol>${w.map(x=>`<li>${esc(mk(x.name))} <small>${esc(x.branch)}</small></li>`).join('')}</ol>`}).join('');
+  $('res').innerHTML=h||'<p class="empty">아직 이번 주 당첨자가 없어요.</p>'}
+function renderList(){
+  $('cnt').textContent=S.list.length+'명';
+  const tg=S.prizes.filter(p=>p.mode==='pick').map(p=>`${p.name} 수상자 ${tagged(p).length}명`).join(' · ');
+  $('pstat').textContent=S.list.length?`총 ${S.list.length}명 · ${tg}`:'';
+  $('tb').innerHTML=S.list.slice(0,500).map(p=>`<tr><td>${esc(p.branch)}</td><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${p.note?`<span class="gold-tag">${esc(p.note)}</span>`:''}</td></tr>`).join('')}
+function renderPzEdit(){
+  $('pzEdit').innerHTML=S.prizes.map((p,i)=>`<div class="pzrow"><input type="text" value="${esc(p.name)}" data-i="${i}" data-f="name" aria-label="경품명"><input type="number" min="1" value="${p.n}" data-i="${i}" data-f="n" aria-label="인원"><select data-i="${i}" data-f="mode" aria-label="방식"><option value="rand"${p.mode==='rand'?' selected':''}>추첨</option><option value="pick"${p.mode==='pick'?' selected':''}>지정 시상</option></select></div>`).join('');
+  $('pzEdit').querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const p=S.prizes[el.dataset.i];const f=el.dataset.f;
+    p[f]=f==='n'?Math.max(1,+el.value||1):el.value;if(f==='name'&&p.mode==='pick'&&!p.key)p.key=el.value;save();renderAll()})}
+$('pzReset').onclick=()=>{S.prizes=JSON.parse(JSON.stringify(DEF));save();renderAll()};
+function renderAll(){renderPrizes();renderRes();renderList();renderPzEdit()}
+
+const cur=()=>S.prizes.find(p=>p.id===S.sel)||S.prizes[0];
+function idle(){const p=cur();const got=(R()[p.id]||[]).length;
+  $('win').innerHTML='<div><div class="pz" id="wPz"></div><div class="nm" id="wNm"></div><div class="br" id="wBr"></div></div>';
+  $('wPz').textContent=`${S.week}주차 · ${p.name} ${p.n}명`;$('wNm').textContent=got>=p.n?'완료':'?';$('wBr').textContent=got?`${got}명 확정`:'';
+  $('go').textContent=p.mode==='pick'?'황금양 주인공 공개!':'황금양 잡기!';$('go').disabled=false}
+
+let busy=false;
+$('go').onclick=()=>{if(busy)return;const p=cur();const r=R();r[p.id]??=[];
+  const left=p.n-r[p.id].length;if(left<=0)return toast('이 경품은 이번 주 추첨이 끝났어요');
+  if(!S.list.length){$('dList').open=true;$('dList').scrollIntoView({behavior:'smooth'});return toast('먼저 명단을 넣어주세요')}
+  if(p.mode==='pick')return reveal(p);
+  const used=won();const pool=S.list.filter(x=>!used.has(pid(x))&&!S.prizes.some(q=>q.mode==='pick'&&tagged(q).some(t=>pid(t)===pid(x))));
+  if(!pool.length)return toast('추첨할 수 있는 사람이 남아있지 않아요');
+  const k=S.one?1:Math.min(left,pool.length);const pick=[];const a=pool.slice();
+  for(let i=0;i<k;i++){pick.push(a.splice(rnd(a.length),1)[0])}
+  spin(pool,()=>{r[p.id].push(...pick);save();show(p,pick);renderPrizes();renderRes()})};
+
+function spin(pool,done){busy=true;$('go').disabled=true;$('win').classList.add('roll');$('sheep').classList.add('glow');
+  const box=$('win');box.innerHTML=`<div><div class="pz">${esc(cur().name)}</div><div class="nm" id="wNm"></div><div class="br" id="wBr"></div></div>`;
+  let t=0,d=50;const step=()=>{const x=pool[rnd(pool.length)];$('wNm').textContent=mk(x.name);$('wBr').textContent=x.branch;t+=d;d*=1.07;
+    if(t<2600)setTimeout(step,d);else{box.classList.remove('roll');$('sheep').classList.remove('glow');busy=false;done()}};step()}
+function show(p,pick){const box=$('win');
+  if(pick.length===1){const x=pick[0];box.innerHTML=`<div><div class="pz">${esc(p.name)} 당첨!</div><div class="nm">${esc(mk(x.name))}</div><div class="br">${esc(x.branch)}</div></div>`}
+  else box.innerHTML=`<div style="width:100%"><div class="pz">${esc(p.name)} 당첨 ${pick.length}명</div><div class="grid">${pick.map((x,i)=>`<div class="chip" style="animation-delay:${i*90}ms"><b>${esc(mk(x.name))}</b><small>${esc(x.branch)}</small></div>`).join('')}</div></div>`;
+  boom();$('go').disabled=false;$('go').textContent=(R()[p.id].length>=p.n)?'이 경품 완료':'다음 황금양 잡기!'}
+
+function reveal(p){const r=R();const cand=tagged(p).filter(x=>!r[p.id].some(y=>pid(y)===pid(x)));
+  if(!cand.length)return toast(`명단 비고 열에 "${p.key}" 표시된 분이 없어요`);
+  const pick=cand.slice(0,p.n-r[p.id].length);busy=true;$('go').disabled=true;$('sheep').classList.add('glow');
+  const box=$('win');let c=3;box.innerHTML=`<div><div class="pz">${esc(p.name)} · 특별상 주인공</div><div class="nm" id="cd">3</div></div>`;
+  const tick=()=>{c--;if(c>0){$('cd').textContent=c;setTimeout(tick,800)}else{$('sheep').classList.remove('glow');busy=false;r[p.id].push(...pick);save();
+    show(p,pick);$('win').querySelector('.pz').textContent=`${p.name} 주인공`;renderPrizes();renderRes()}};setTimeout(tick,800)}
+
+$('mOne').onclick=()=>{S.one=true;save();tg()};$('mAll').onclick=()=>{S.one=false;save();tg()};
+$('mask').onclick=()=>{S.mask=!S.mask;save();tg();renderRes();idle()};
+function tg(){$('mOne').setAttribute('aria-pressed',S.one);$('mAll').setAttribute('aria-pressed',!S.one);$('mask').setAttribute('aria-pressed',S.mask)}
+
+$('copy').onclick=async()=>{const r=R();let t=`[주차별 황금양을 잡아라] ${S.week}주차 당첨자 안내\n`;
+  S.prizes.forEach(p=>{const w=r[p.id]||[];if(w.length)t+=`\n■ ${p.name} (${w.length}명)\n`+w.map(x=>`- ${x.branch?x.branch+' ':''}${mk(x.name)}`).join('\n')+'\n'});
+  t+='\n당첨을 축하드립니다! 새해 복 많이 받으세요.';
+  try{await navigator.clipboard.writeText(t);toast('복사했어요. 문자에 붙여넣으세요')}catch(e){toast('복사가 막혔어요. 결과를 길게 눌러 복사하세요')}};
+$('reset').onclick=()=>ask(`${S.week}주차 당첨 결과를 모두 지울까요?`,()=>{S.res[S.week]={};save();renderAll();idle();toast('지웠어요')});
+
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[];
+function boom(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+  for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-3,s:Math.random()*7+4,c:['#f3c94b','#ffe38a','#c4192b','#fff6e0'][i%4],r:Math.random()*6,l:120});
+  if(parts.length<=140)requestAnimationFrame(fr)}
+function fr(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  if(parts.length)requestAnimationFrame(fr);else cx.clearRect(0,0,cv.width,cv.height)}
+
+tg();renderAll();idle();
+}
+</script>
+</body>
+</html>
