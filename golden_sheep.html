@@ -80,10 +80,29 @@ th{color:var(--mut);font-weight:700}
 .modal.on{display:grid}.modal div{background:var(--card);border-radius:16px;padding:18px;max-width:340px}
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2b7bff;outline-offset:2px}
+.kbd{display:none;font-size:13px;opacity:.75;margin-top:10px}
+@media (min-width:960px){
+  .app{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(400px,.75fr);min-height:100vh}
+  .stage{position:sticky;top:0;height:100vh;display:flex;overflow-y:auto;padding:20px 4vw}
+  .stage .wrap{max-width:860px;width:100%;margin:auto}
+  h1{font-size:clamp(52px,5vw,84px)}
+  .sub{font-size:17px}
+  .sheep{width:min(260px,18vw,26vh)}
+  .win{min-height:180px;padding:18px}
+  .win .pz{font-size:17px}.win .nm{font-size:clamp(64px,6vw,104px)}.win .br{font-size:20px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .chip{padding:10px 6px}.chip b{font-size:22px}.chip small{font-size:14px}
+  .go{min-height:72px;font-size:30px;max-width:520px}
+  .kbd{display:block}
+  main{max-width:none;height:100vh;overflow-y:auto;padding:24px 28px}
+  main>h2:first-child{margin-top:4px}
+}
+:fullscreen .app{grid-template-columns:1fr}:fullscreen main{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app">
 <section class="stage"><div class="wrap">
   <label class="wk">2027 붉은 양의 해 <select id="week" aria-label="주차"></select></label>
   <h1>주차별 황금양을 잡아라</h1>
@@ -111,7 +130,9 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
     <button class="tg" id="mOne" aria-pressed="false">한 명씩</button>
     <button class="tg" id="mAll" aria-pressed="true">한번에</button>
     <button class="tg" id="mask" aria-pressed="true">이름 가리기 (홍*동)</button>
+    <button class="tg" id="fs">전체화면</button>
   </div>
+  <p class="kbd">스페이스바 · Enter = 추첨 시작 &nbsp;|&nbsp; F = 전체화면 &nbsp;|&nbsp; 1·2·3 = 경품 선택</p>
 </div></section>
 
 <main>
@@ -143,6 +164,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
   </details>
   <p class="help" style="text-align:center;margin-top:20px">추첨은 기기의 암호학적 난수(crypto)로 뽑습니다 · 결과는 이 폰에만 저장됩니다</p>
 </main>
+</div>
 
 <div class="modal" id="modal"><div><p id="mTxt"></p><div class="row"><button class="btn pri" id="mOk">확인</button><button class="btn" id="mNo">취소</button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -263,6 +285,12 @@ function fr(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0
   parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
   if(parts.length)requestAnimationFrame(fr);else cx.clearRect(0,0,cv.width,cv.height)}
 
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('이 화면에선 전체화면이 막혀 있어요. 브라우저 F11을 눌러보세요'))}catch(e){toast('브라우저 F11을 눌러보세요')}};
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'전체화면 끄기':'전체화면'});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||$('modal').classList.contains('on'))return;
+  if(e.key===' '||e.key==='Enter'){if(e.target.closest('button,summary'))return;e.preventDefault();$('go').click()}
+  else if(e.key==='f'||e.key==='F')$('fs').click();
+  else if(/^[1-9]$/.test(e.key)&&S.prizes[e.key-1]){S.sel=S.prizes[e.key-1].id;save();renderPrizes();idle()}});
 tg();renderAll();idle();
 }
 </script>
